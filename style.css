@@ -152,3 +152,6 @@ body.story #soundBtn { --lb: 1; }
   #tapHint svg { width: 38px; height: 38px; }
   #soundBtn { width: 38px; height: 38px; }
 }
+
+.tbc     { font: 600 64px 'Fredoka', sans-serif; fill: #fff; letter-spacing: 2px; }
+.tbc-sub { font: 500 30px 'Fredoka', sans-serif; fill: #ffc2d1; letter-spacing: 1px; }

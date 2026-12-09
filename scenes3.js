@@ -295,36 +295,62 @@ addScene({
   },
 });
 
-/* ---------- home: the living room, then the kitchen celebration ---------- */
+/* ---------- back in my room: zoom to the calendar, slow fade to black ---------- */
 addScene({
-  name: "home-living",
-  room: "living",
-  end: 2600,
+  name: "my-room",
+  room: "bedroom",
+  auto: true,
+  end: 9600,
   run(c) {
-    return [[0, () => { c.cam(800, 470, 1.25); c.cam(800, 450, 1, 2400); }]];
+    return [
+      [0, () => { c.cam(800, 450, 1); c.cam(800, 450, 1.05, 1200); }],
+      [1300, () => c.cam(1085, 292, 3.4, 2600)],             // the calendar (27 = Monthsary)
+      [5000, () => c.cam(800, 450, 1, 2400)],
+      [7000, () => { const f = document.getElementById("fade"); f.style.transition = "opacity 2.5s ease"; f.style.opacity = 1; }],
+    ];
   },
 });
+
+/* ---------- before December 25: "To be continued…" ---------- */
+addScene({
+  name: "to-be-continued",
+  final: true,
+  fadeIn: 1800,
+  end: 0,
+  skipIf: () => isUnlocked(),
+  run(c) {
+    localStorage.setItem(SEEN_KEY, "1");
+    c.add(`<rect x="-400" y="-200" width="2400" height="1300" fill="#07060c"/>
+      ${Array.from({ length: 50 }, () => `<circle class="twinkle" cx="${(Math.random() * 1600).toFixed(0)}" cy="${(Math.random() * 900).toFixed(0)}" r="${(Math.random() * 1.6 + .5).toFixed(1)}" fill="#fff" style="animation-delay:${(Math.random() * 3).toFixed(1)}s"/>`).join("")}
+      <text x="800" y="420" text-anchor="middle" class="tbc">To be continued…</text>
+      <g transform="translate(800 500) scale(2.4)"><use href="#heart" class="pulse-soft" fill="#ff6b8b"/></g>
+      <text x="800" y="590" text-anchor="middle" class="tbc-sub">Come back on December 25</text>`);
+    return [];
+  },
+});
+
+/* ---------- from December 25: the cake, then the living room ---------- */
 addScene({
   name: "home-kitchen",
   room: "kitchen",
-  end: 10500,
+  auto: true,
+  fadeIn: 1500,
+  end: 11000,
+  skipIf: () => !isUnlocked(),
   run(c) {
     cancelAnimationFrame(cakeAnim);
     cakeSceneAt(0);
-    return [[0, () => c.cam(800, 450, 1)], [300, () => playCakeScene()]];
+    return [[0, () => c.cam(800, 450, 1)], [600, () => playCakeScene()]];
   },
   onSkip() { cancelAnimationFrame(cakeAnim); cakeSceneAt(T.end); },
 });
-
-/* ---------- The End ---------- */
 addScene({
-  name: "the-end",
-  end: 1500,
+  name: "home-living",
+  room: "living",
+  auto: true,          // after this she is free to explore the home
+  end: 3000,
+  skipIf: () => !isUnlocked(),
   run(c) {
-    c.add(`<rect x="-400" y="-200" width="2400" height="1300" fill="#120d1c"/>
-      ${Array.from({ length: 40 }, () => `<circle class="twinkle" cx="${(Math.random() * 1600).toFixed(0)}" cy="${(Math.random() * 900).toFixed(0)}" r="${(Math.random() * 1.8 + .6).toFixed(1)}" fill="#fff" style="animation-delay:${(Math.random() * 3).toFixed(1)}s"/>`).join("")}
-      <g transform="translate(800 360) scale(6)"><use href="#heart" class="pulse-soft" fill="#ff6b8b"/></g>
-      <text x="800" y="560" text-anchor="middle" class="the-end">The End</text>`);
-    return [[0, () => { c.cam(800, 450, 1); c.cam(800, 450, 1.08, 1500); }], [600, () => c.burst(800, 340, 18)]];
+    return [[0, () => { c.cam(800, 470, 1.25); c.cam(800, 450, 1, 2600); }]];
   },
 });

@@ -5,6 +5,13 @@
    Scenes are added with addScene() in scenes1.js / scenes2.js.
    ========================================================= */
 const storyLayer = document.getElementById("storyLayer");
+
+/* ✏️ The surprise (cake scene) unlocks on this date. Before it, the story
+   stops at "To be continued…". Add ?unlock=1 to the address to preview it. */
+const UNLOCK_DATE = new Date(2026, 11, 25);          // December 25, 2026 (months count from 0)
+const isUnlocked = () => new Date() >= UNLOCK_DATE || /[?&]unlock=1/.test(location.search);
+const SEEN_KEY = "ourhome-seen";                     // remembers she already watched the story
+if (/[?&]fresh=1/.test(location.search)) localStorage.removeItem(SEEN_KEY);
 const STORY = [];
 function addScene(scene) { STORY.push(scene); }
 
@@ -103,7 +110,33 @@ function runSteps(upTo) {
 function finishScene() {
   if (sceneDone) return;
   sceneDone = true;
-  setTapHint(true);
+  const sc = STORY[sceneIdx];
+  if (sc.auto) { goNext(); return; }   // this scene moves on by itself
+  if (!sc.final) setTapHint(true);
+}
+// which scene comes next (scenes can be skipped, e.g. before the unlock date)
+function nextIndex(from) {
+  const sc = STORY[from];
+  if (sc.next) return sc.next();
+  let i = from + 1;
+  while (i < STORY.length && STORY[i].skipIf && STORY[i].skipIf()) i++;
+  return i;
+}
+function goNext() {
+  const n = nextIndex(sceneIdx);
+  if (n >= STORY.length) { endStory(); return; }
+  switching = true;
+  const fade = document.getElementById("fade");
+  const alreadyDark = fade.style.opacity === "1";
+  fade.style.transition = "";
+  fade.style.opacity = 1;
+  setTimeout(() => {
+    const slow = STORY[n].fadeIn || 0;                // some scenes fade in slowly
+    playScene(n);
+    fade.style.transition = slow ? `opacity ${slow}ms ease` : "";
+    fade.style.opacity = 0;
+    setTimeout(() => { switching = false; fade.style.transition = ""; }, Math.max(350, slow));
+  }, alreadyDark ? 60 : 380);
 }
 // jump to the end of the current scene
 function skipScene() {
@@ -120,17 +153,10 @@ function storyTap() {
   if (switching) return;
   audioInit();
   goLandscape();
+  if (STORY[sceneIdx].final) return;              // "To be continued…" stays on screen
   sfx("tap");
   if (!sceneDone) { skipScene(); return; }
-  if (sceneIdx + 1 >= STORY.length) { endStory(); return; }
-  switching = true;
-  const fade = document.getElementById("fade");
-  fade.style.opacity = 1;
-  setTimeout(() => {
-    playScene(sceneIdx + 1);
-    fade.style.opacity = 0;
-    setTimeout(() => { switching = false; }, 350);
-  }, 380);
+  goNext();
 }
 
 function setTapHint(on) { document.getElementById("tapHint").classList.toggle("show", on); }
@@ -344,6 +370,8 @@ function calendarCard(parent, monthIndex, year) {
 addScene({
   name: "title",
   end: 0,
+  // coming back on/after the unlock date: jump straight to the continuation
+  next: () => (localStorage.getItem(SEEN_KEY) && isUnlocked() ? STORY.findIndex((s) => s.name === "my-room") : 1),
   run(c) {
     c.add(`<rect x="-400" y="-200" width="2400" height="1300" fill="#120d1c"/>
       <g transform="translate(800 440) scale(7)"><use href="#heart" class="pulse-soft" fill="#ff6b8b"/></g>`);
