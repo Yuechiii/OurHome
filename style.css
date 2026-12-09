@@ -1,0 +1,154 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: #141b27;
+  font-family: 'Fredoka', system-ui, sans-serif;
+}
+#scene {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; user-select: none; -webkit-user-select: none;
+  touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+[data-action] { cursor: pointer; }
+[data-action="frame"] { cursor: zoom-in; }
+#scene.zoomed, #scene.zoomed * { cursor: zoom-out; }
+
+#night { transition: opacity .8s ease; pointer-events: none; }
+#glows, .glowLayer { mix-blend-mode: screen; pointer-events: none; }
+#glows > g, .glowLayer > g { transition: opacity .5s ease; }
+#livingNight, #kitchenNight { transition: opacity .8s ease; pointer-events: none; }
+.roomLayer.hidden { display: none; }
+.off { opacity: 0 !important; }
+
+.tv-logo   { font: 800 22px 'Arial Black', 'Fredoka', sans-serif; fill: #e50914; }
+.pulse-soft { transform-box: fill-box; transform-origin: center; animation: pulseSoft 1.6s ease-in-out infinite; }
+@keyframes pulseSoft { 50% { transform: scale(1.18); } }
+.cake-num { font: 700 22px 'Fredoka', sans-serif; fill: #ffd166; stroke: #1f2a36; stroke-width: 1.2; }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame .5s ease-in-out infinite alternate; }
+@keyframes flame { to { transform: scale(.85, 1.12) rotate(4deg); } }
+.cal-month { font: 700 15px 'Fredoka', sans-serif; fill: #3b2a20; letter-spacing: 1px; }
+.cal-wd    { font: 600 9px 'Fredoka', sans-serif; fill: #8a7f78; }
+.cal-note  { font: 700 8px 'Fredoka', sans-serif; fill: #e05d6f; }
+.cal-day   { font: 500 11px 'Fredoka', sans-serif; fill: #3b2a20; }
+
+/* ambient motion */
+.typing  { animation: type .26s ease-in-out infinite alternate; }
+@keyframes type { to { transform: translate(1.5px, 3px); } }
+.typing2 { animation: type .3s ease-in-out infinite alternate-reverse; }
+
+.breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scaleY(1.018); } }
+
+.head { animation: head 3.6s ease-in-out infinite; }
+@keyframes head { 50% { transform: translateY(-1.5px) rotate(.6deg); } }
+
+.blink { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+
+.steam { opacity: 0; animation: steam 2.4s ease-out infinite; }
+@keyframes steam { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: .7; } 100% { transform: translateY(-16px); opacity: 0; } }
+
+.twinkle { animation: twinkle 2.6s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .2; } }
+
+
+.flicker { animation: flicker 4s ease-in-out infinite; }
+@keyframes flicker { 50% { opacity: .85; } }
+
+.shoot { animation: shoot 7s linear infinite; opacity: 0; }
+@keyframes shoot { 0%, 85% { opacity: 0; transform: translate(0,0); } 88% { opacity: .9; } 95% { opacity: 0; transform: translate(-6px, 10px); } 100% { opacity: 0; } }
+
+.hop { transform-box: fill-box; transform-origin: 50% 100%; animation: hop .5s ease 2; }
+@keyframes hop { 40% { transform: translateY(-9px) scaleY(1.05); } 70% { transform: translateY(0) scaleY(.92); } }
+
+
+
+/* while zoomed into a photo, fade the room lighting so the photo is clear */
+#night, #glows { transition: opacity .8s ease; }
+#scene.zoomed #night, #scene.zoomed #glows { opacity: 0 !important; }
+
+#fade { transition: opacity .35s ease; }
+
+/* =========================================================
+   STORY
+   ========================================================= */
+.letterbox { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 5; transition: height .8s ease; pointer-events: none; }
+.letterbox.top { top: 0; } .letterbox.bottom { bottom: 0; }
+body.story .letterbox { height: 5.5vh; }
+
+#tapHint {
+  position: fixed; right: 22px; bottom: calc(5.5vh + 16px); z-index: 6;
+  opacity: 0; transform: scale(.6); transition: opacity .4s, transform .4s; pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,.5));
+}
+#tapHint.show { opacity: 1; transform: scale(1); animation: tapPulse 1.2s ease-in-out infinite; }
+@keyframes tapPulse { 50% { transform: scale(1.18); } }
+
+.chat-txt   { font: 500 30px 'Fredoka', sans-serif; fill: #2b2b30; }
+.chat-txt.me { fill: #ffffff; }
+.chat-input { font: 500 26px 'Fredoka', sans-serif; fill: #2b2b30; }
+.caret { animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.dot { animation: dot 1s ease-in-out infinite; }
+@keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-7px); opacity: 1; } }
+
+.cal-big-month { font: 700 40px 'Fredoka', sans-serif; fill: #3b2a20; letter-spacing: 2px; }
+.cal-big-wd    { font: 600 22px 'Fredoka', sans-serif; fill: #8a7f78; }
+.cal-big-day   { font: 500 30px 'Fredoka', sans-serif; fill: #3b2a20; }
+
+/* people motion */
+.waving { transform-box: fill-box; animation: wave .55s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.walkbob { animation: walkbob .36s ease-in-out infinite alternate; }
+@keyframes walkbob { to { transform: translateY(-5px); } }
+.legL { animation: legStep .36s ease-in-out infinite alternate; }
+.legR { animation: legStep .36s ease-in-out infinite alternate-reverse; }
+@keyframes legStep { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+.giggle { transform-box: fill-box; transform-origin: 50% 100%; animation: giggle .22s ease-in-out infinite alternate; }
+@keyframes giggle { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg) translateY(-2px); } }
+.tear { animation: tear 1.2s ease-in infinite; }
+@keyframes tear { from { transform: translateY(0); opacity: 1; } to { transform: translateY(22px); opacity: 0; } }
+.breathe-slow { transform-box: fill-box; transform-origin: 50% 100%; animation: breatheSlow 3s ease-in-out infinite; }
+@keyframes breatheSlow { 50% { transform: scaleY(1.015); } }
+.muzzle { transform-box: fill-box; transform-origin: center; animation: muzzle .5s steps(2) infinite; }
+@keyframes muzzle { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0; transform: scale(.4); } }
+.zwalk { animation: zwalk .7s ease-in-out infinite alternate; }
+@keyframes zwalk { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-4px); } }
+
+#soundBtn {
+  position: fixed; top: calc(5.5vh * var(--lb, 0) + 12px); right: 14px; z-index: 7;
+  width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
+  background: rgba(0,0,0,.45); display: grid; place-items: center;
+}
+body.story #soundBtn { --lb: 1; }
+#soundBtn .cross { display: none; }
+#soundBtn.muted .cross { display: inline; }
+#soundBtn.muted .waves { display: none; }
+
+.tearOnce { opacity: 0; animation: tearOnce 2.8s ease-in .4s forwards; }
+@keyframes tearOnce { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: 1; } 100% { opacity: 1; transform: translateY(20px); } }
+.rain { animation: rain .5s linear infinite; }
+@keyframes rain { from { transform: translate(0, -40px); } to { transform: translate(-10px, 40px); } }
+.jumpy { transform-box: fill-box; transform-origin: 50% 100%; animation: jumpy .45s ease-in-out infinite alternate; }
+@keyframes jumpy { to { transform: translateY(-8px); } }
+
+.the-end { font: 700 72px 'Fredoka', sans-serif; fill: #fff; letter-spacing: 3px; }
+.pulse-ring { transform-box: fill-box; transform-origin: center; animation: pulseRing 1.1s ease-out infinite; }
+@keyframes pulseRing { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+
+/* phone held upright during the story: suggest turning it sideways */
+#rotateHint {
+  display: none; position: fixed; inset: 0; z-index: 9;
+  background: rgba(10, 8, 20, .88); align-items: center; justify-content: center;
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  body.story:not(.rotate-ok) #rotateHint { display: flex; }
+}
+.rotPhone { transform-origin: 50px 50px; animation: rotPhone 2.2s ease-in-out infinite; }
+@keyframes rotPhone { 0%, 25% { transform: rotate(0deg); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@media (max-width: 900px) and (orientation: landscape) {
+  body.story .letterbox { height: 3.5vh; }
+  #tapHint { right: 12px; bottom: calc(3.5vh + 8px); }
+  #tapHint svg { width: 38px; height: 38px; }
+  #soundBtn { width: 38px; height: 38px; }
+}
